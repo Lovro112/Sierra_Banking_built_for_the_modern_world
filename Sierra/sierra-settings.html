@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sierra — Settings</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0B0C1A; --panel:#10112A; --card:#14152E; --card2:#181934;
+  --border:rgba(91,99,183,0.16); --border2:rgba(255,255,255,0.05);
+  --blue:#5B63B7; --blue-lt:#7B84D4; --blue-dk:#3D4490; --blue-xl:#A5ACEC;
+  --glow:rgba(91,99,183,0.4); --text:#EEF0FF; --sub:#A8AECE; --muted:#636789;
+  --green:#4ECFB3; --red:#F06B6B; --amber:#F5A623; --sidebar:240px;
+}
+html,body{height:100%;background:var(--navy);font-family:'DM Sans',sans-serif;color:var(--text);overflow:hidden}
+.app{display:grid;grid-template-columns:var(--sidebar) 1fr;height:100vh}
+
+.sidebar{background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:28px 0;position:relative;overflow:hidden;z-index:10}
+.sidebar::after{content:'';position:absolute;bottom:-120px;left:-60px;width:280px;height:280px;background:radial-gradient(circle,rgba(91,99,183,0.12) 0%,transparent 70%);border-radius:50%;pointer-events:none}
+.sb-logo{padding:0 20px 28px;border-bottom:1px solid var(--border)}
+.sb-logo .logo-pill{display:inline-flex;align-items:center;background:rgba(255,255,255,0.93);border-radius:10px;padding:7px 14px;box-shadow:0 2px 12px rgba(0,0,0,0.3)}
+.sb-logo .logo-pill img{height:26px;width:auto}
+.sb-nav{flex:1;padding:20px 12px;display:flex;flex-direction:column;gap:2px}
+.nav-section-label{font-size:0.68rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);padding:14px 10px 6px}
+.nav-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:var(--sub);font-size:0.875rem;font-weight:500;cursor:pointer;text-decoration:none;transition:all 0.18s;position:relative}
+.nav-item:hover{background:rgba(91,99,183,0.1);color:var(--text)}
+.nav-item.active{background:rgba(91,99,183,0.18);color:var(--text)}
+.nav-item.active::before{content:'';position:absolute;left:-12px;top:50%;transform:translateY(-50%);width:3px;height:22px;background:var(--blue-lt);border-radius:0 3px 3px 0}
+.nav-item svg{flex-shrink:0;opacity:0.7}
+.nav-item.active svg,.nav-item:hover svg{opacity:1}
+.nav-badge{margin-left:auto;background:var(--blue);color:#fff;font-size:0.7rem;font-weight:700;padding:2px 7px;border-radius:20px}
+.sb-user{margin:0 12px;padding:14px 12px;background:rgba(91,99,183,0.08);border:1px solid var(--border);border-radius:12px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:background 0.18s}
+.sb-user:hover{background:rgba(91,99,183,0.14)}
+.sb-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--blue-dk),var(--blue-lt));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:0.85rem;flex-shrink:0}
+.user-info{flex:1;min-width:0}
+.user-name{font-size:0.85rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-role{font-size:0.72rem;color:var(--muted)}
+
+.main{display:flex;flex-direction:column;overflow:hidden}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:20px 32px;border-bottom:1px solid var(--border2);flex-shrink:0}
+.topbar-left h2{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;letter-spacing:-0.01em}
+.topbar-left p{font-size:0.82rem;color:var(--muted);margin-top:1px}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.tb-btn{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;background:var(--card);border:1px solid var(--border);cursor:pointer;color:var(--sub);transition:all 0.18s;position:relative}
+.tb-btn:hover{border-color:var(--blue);color:var(--text)}
+.tb-notif-dot{position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--red);border:2px solid var(--panel)}
+
+.content{flex:1;overflow-y:auto;padding:28px 32px 48px;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.content::-webkit-scrollbar{width:4px}
+.content::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+
+.settings-layout{display:grid;grid-template-columns:220px 1fr;gap:24px;align-items:start}
+
+.settings-nav{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:10px;
+  position:sticky;top:0;
+  animation:fadeUp 0.4s ease both;
+}
+.sn-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;border-radius:10px;
+  font-size:0.85rem;font-weight:500;color:var(--sub);
+  cursor:pointer;transition:all 0.18s;
+}
+.sn-item:hover{background:rgba(91,99,183,0.08);color:var(--text)}
+.sn-item.active{background:rgba(91,99,183,0.15);color:var(--text)}
+.sn-item svg{flex-shrink:0;opacity:0.65}
+.sn-item.active svg{opacity:1}
+.sn-divider{height:1px;background:var(--border);margin:6px 0}
+.sn-item.danger{color:#F06B6B}
+.sn-item.danger svg{opacity:0.7;color:#F06B6B}
+.sn-item.danger:hover{background:rgba(240,107,107,0.08)}
+
+.settings-content{display:flex;flex-direction:column;gap:20px;animation:fadeUp 0.4s ease 0.08s both}
+
+.s-card{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.s-card-header{
+  padding:18px 22px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.s-card-title{font-family:'Syne',sans-serif;font-size:0.95rem;font-weight:700;display:flex;align-items:center;gap:9px}
+.s-card-title-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.s-card-action{font-size:0.78rem;color:var(--blue-lt);cursor:pointer;padding:5px 12px;border:1px solid var(--border);border-radius:8px;transition:all 0.18s;font-weight:500;background:none;font-family:'DM Sans',sans-serif}
+.s-card-action:hover{border-color:var(--blue);background:rgba(91,99,183,0.1)}
+
+.profile-hero{
+  padding:24px 22px;
+  display:flex;align-items:center;gap:20px;
+  border-bottom:1px solid var(--border);
+  background:linear-gradient(135deg,rgba(91,99,183,0.05),transparent);
+}
+.profile-avatar-wrap{position:relative}
+.profile-avatar{
+  width:72px;height:72px;border-radius:50%;
+  background:linear-gradient(135deg,var(--blue-dk),var(--blue-lt));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Syne',sans-serif;font-weight:800;font-size:1.5rem;
+  box-shadow:0 0 0 3px var(--card),0 0 0 5px rgba(91,99,183,0.3);
+}
+.avatar-edit{
+  position:absolute;bottom:0;right:0;
+  width:24px;height:24px;border-radius:50%;
+  background:var(--blue);border:2px solid var(--card);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:background 0.18s;
+}
+.avatar-edit:hover{background:var(--blue-lt)}
+.profile-info h3{font-family:'Syne',sans-serif;font-size:1.15rem;font-weight:700;margin-bottom:3px}
+.profile-info p{font-size:0.82rem;color:var(--muted);margin-bottom:8px}
+.profile-badges{display:flex;gap:7px;flex-wrap:wrap}
+.p-badge{padding:3px 10px;border-radius:20px;font-size:0.7rem;font-weight:600}
+.p-badge.pro{background:linear-gradient(135deg,var(--blue-dk),var(--blue));color:#fff}
+.p-badge.verified{background:rgba(78,207,179,0.15);color:var(--green);border:1px solid rgba(78,207,179,0.2)}
+.p-badge.kyc{background:rgba(245,166,35,0.12);color:var(--amber);border:1px solid rgba(245,166,35,0.2)}
+
+.s-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 22px;border-bottom:1px solid rgba(255,255,255,0.03);
+  transition:background 0.15s;
+}
+.s-row:last-child{border:none}
+.s-row:hover{background:rgba(91,99,183,0.04)}
+.s-row-left{display:flex;align-items:center;gap:13px}
+.s-row-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.s-row-info{}
+.s-row-label{font-size:0.875rem;font-weight:500}
+.s-row-desc{font-size:0.75rem;color:var(--muted);margin-top:2px}
+.s-row-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.s-row-value{font-size:0.82rem;color:var(--sub);font-weight:500}
+.s-row-badge{padding:2px 9px;border-radius:5px;font-size:0.7rem;font-weight:600}
+.s-row-badge.on{background:rgba(78,207,179,0.15);color:var(--green)}
+.s-row-badge.off{background:rgba(255,255,255,0.06);color:var(--muted)}
+.s-row-badge.warn{background:rgba(245,166,35,0.12);color:var(--amber)}
+.s-row-chevron{color:var(--muted);opacity:0.5}
+.s-row.clickable{cursor:pointer}
+
+.toggle{position:relative;width:42px;height:24px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0;position:absolute}
+.toggle-track{position:absolute;inset:0;border-radius:12px;background:var(--border);cursor:pointer;transition:background 0.25s}
+.toggle input:checked+.toggle-track{background:var(--blue)}
+.toggle-track::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform 0.25s cubic-bezier(0.34,1.4,0.64,1);box-shadow:0 2px 6px rgba(0,0,0,0.3)}
+.toggle input:checked+.toggle-track::after{transform:translateX(18px)}
+
+.s-input{
+  background:var(--card2);border:1px solid var(--border);
+  border-radius:9px;padding:8px 13px;color:var(--text);
+  font-family:'DM Sans',sans-serif;font-size:0.85rem;
+  outline:none;width:200px;transition:border-color 0.2s,box-shadow 0.2s;
+}
+.s-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(91,99,183,0.15)}
+
+.s-select{
+  background:var(--card2);border:1px solid var(--border);
+  border-radius:9px;padding:7px 30px 7px 11px;color:var(--text);
+  font-family:'DM Sans',sans-serif;font-size:0.82rem;
+  outline:none;-webkit-appearance:none;appearance:none;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23636789' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 9px center;
+  transition:border-color 0.2s;
+}
+.s-select:focus{border-color:var(--blue)}
+
+.plan-card{
+  margin:16px 22px;padding:18px;
+  background:linear-gradient(135deg,#1E1B4B,#2D2A7B,#4a4fa8);
+  border-radius:14px;display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 4px 20px rgba(91,99,183,0.3);position:relative;overflow:hidden;
+}
+.plan-card::before{content:'';position:absolute;top:-40px;right:-40px;width:140px;height:140px;background:radial-gradient(circle,rgba(255,255,255,0.06) 0%,transparent 70%);border-radius:50%}
+.plan-card-info{position:relative;z-index:1}
+.plan-card-info h4{font-family:'Syne',sans-serif;font-weight:800;font-size:1rem;margin-bottom:3px}
+.plan-card-info p{font-size:0.78rem;color:rgba(255,255,255,0.55)}
+.plan-upgrade-btn{
+  position:relative;z-index:1;
+  padding:8px 16px;background:rgba(255,255,255,0.15);
+  border:1px solid rgba(255,255,255,0.2);border-radius:9px;
+  color:#fff;font-family:'Syne',sans-serif;font-size:0.8rem;font-weight:600;
+  cursor:pointer;transition:all 0.2s;white-space:nowrap;
+}
+.plan-upgrade-btn:hover{background:rgba(255,255,255,0.25)}
+
+.security-score-wrap{padding:16px 22px;display:flex;align-items:center;gap:20px}
+.score-ring{position:relative;width:72px;height:72px;flex-shrink:0}
+.score-ring svg{transform:rotate(-90deg)}
+.score-ring-track{fill:none;stroke:rgba(255,255,255,0.05);stroke-width:6}
+.score-ring-fill{fill:none;stroke:var(--green);stroke-width:6;stroke-linecap:round;stroke-dasharray:175;stroke-dashoffset:175;transition:stroke-dashoffset 1.5s cubic-bezier(0.25,1,0.5,1)}
+.score-val{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:1rem;color:var(--green)}
+.score-info h4{font-family:'Syne',sans-serif;font-size:0.95rem;font-weight:700;margin-bottom:4px}
+.score-info p{font-size:0.78rem;color:var(--muted);line-height:1.5}
+.score-steps{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.score-step{display:flex;align-items:center;gap:8px;font-size:0.78rem}
+.ss-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.ss-dot.done{background:var(--green)}
+.ss-dot.todo{background:var(--muted)}
+
+.device-row{display:flex;align-items:center;gap:14px;padding:13px 22px;border-bottom:1px solid rgba(255,255,255,0.03)}
+.device-row:last-child{border:none}
+.device-icon{width:38px;height:38px;border-radius:10px;background:rgba(91,99,183,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.device-info{flex:1;min-width:0}
+.device-name{font-size:0.85rem;font-weight:500}
+.device-meta{font-size:0.73rem;color:var(--muted);margin-top:2px}
+.device-badge{padding:2px 8px;border-radius:5px;font-size:0.68rem;font-weight:600}
+.device-badge.current{background:rgba(78,207,179,0.15);color:var(--green)}
+.device-revoke{font-size:0.75rem;color:var(--red);cursor:pointer;padding:4px 10px;border:1px solid rgba(240,107,107,0.2);border-radius:7px;transition:all 0.18s;white-space:nowrap;background:none;font-family:'DM Sans',sans-serif}
+.device-revoke:hover{background:rgba(240,107,107,0.08)}
+
+.danger-zone{border-color:rgba(240,107,107,0.15)}
+.danger-zone .s-card-header{border-color:rgba(240,107,107,0.12)}
+.dz-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 22px;border-bottom:1px solid rgba(255,255,255,0.03);
+}
+.dz-row:last-child{border:none}
+.dz-info h4{font-size:0.875rem;font-weight:600;color:var(--text);margin-bottom:3px}
+.dz-info p{font-size:0.75rem;color:var(--muted)}
+.dz-btn{padding:7px 14px;border-radius:9px;font-family:'DM Sans',sans-serif;font-size:0.8rem;font-weight:500;cursor:pointer;transition:all 0.18s;white-space:nowrap}
+.dz-btn.warn{background:rgba(245,166,35,0.1);border:1px solid rgba(245,166,35,0.2);color:var(--amber)}
+.dz-btn.warn:hover{background:rgba(245,166,35,0.18)}
+.dz-btn.danger{background:rgba(240,107,107,0.1);border:1px solid rgba(240,107,107,0.2);color:var(--red)}
+.dz-btn.danger:hover{background:rgba(240,107,107,0.18)}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(11,12,26,0.88);z-index:200;display:none;align-items:center;justify-content:center;backdrop-filter:blur(8px)}
+.modal-overlay.show{display:flex}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:32px;width:90%;max-width:420px;animation:popIn 0.35s cubic-bezier(0.34,1.4,0.64,1);text-align:center}
+.modal-icon{width:60px;height:60px;border-radius:50%;margin:0 auto 18px;display:flex;align-items:center;justify-content:center}
+.modal h3{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;margin-bottom:8px}
+.modal p{font-size:0.88rem;color:var(--muted);line-height:1.6;margin-bottom:24px}
+.modal-actions{display:flex;gap:10px}
+.modal-cancel{flex:1;padding:11px;background:var(--card2);border:1px solid var(--border);border-radius:11px;color:var(--sub);font-family:'DM Sans',sans-serif;font-size:0.9rem;cursor:pointer;transition:all 0.18s}
+.modal-cancel:hover{color:var(--text);border-color:var(--blue)}
+.modal-confirm{flex:1;padding:11px;border:none;border-radius:11px;font-family:'Syne',sans-serif;font-size:0.9rem;font-weight:700;cursor:pointer;transition:all 0.18s}
+.modal-confirm.red{background:var(--red);color:#fff}
+.modal-confirm.red:hover{background:#e05555;transform:translateY(-1px)}
+.modal-confirm.amber{background:var(--amber);color:#1a1000}
+.modal-confirm.amber:hover{transform:translateY(-1px)}
+
+#toast{position:fixed;bottom:28px;right:28px;z-index:999;background:var(--card);border:1px solid var(--blue);border-radius:12px;padding:11px 18px;font-size:0.875rem;color:var(--text);box-shadow:0 8px 32px rgba(0,0,0,0.4);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity 0.25s,transform 0.25s;display:flex;align-items:center;gap:10px}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes popIn{from{opacity:0;transform:scale(0.88)}to{opacity:1;transform:scale(1)}}
+
+.s-section{display:none}
+.s-section.active{display:flex;flex-direction:column;gap:20px}
+
+@media(max-width:960px){.settings-layout{grid-template-columns:1fr}.settings-nav{position:static;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px}.sn-item{flex-direction:column;gap:4px;text-align:center;font-size:0.7rem}.sn-divider{display:none}}
+@media(max-width:820px){
+  :root{--sidebar:64px}
+  .sb-logo{padding:0 12px 20px;display:flex;justify-content:center}
+  .sb-logo .logo-pill img{height:22px}
+  .nav-section-label,.nav-item span,.sb-user .user-info,.sb-user svg{display:none}
+  .nav-item{justify-content:center;padding:10px}
+  .sb-user{justify-content:center;padding:10px 12px}
+  .content{padding:20px 16px}
+  .topbar{padding:14px 16px}
+}
+@media(max-width:600px){.profile-hero{flex-direction:column;text-align:center}.plan-card{flex-direction:column;gap:12px;text-align:center}.s-input{width:140px}}
+@media (max-width: 768px) {
+
+  html, body { overflow: auto; }
+
+  .app { grid-template-columns: 1fr; }
+
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 260px;
+    transform: translateX(-100%);
+    transition: transform 0.28s cubic-bezier(.4,0,.2,1);
+    z-index: 200;
+  }
+  .sidebar.open { transform: translateX(0); }
+
+  .mob-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 199;
+    backdrop-filter: blur(2px);
+  }
+  .mob-overlay.show { display: block; }
+
+  .mob-menu-btn { 
+    display: flex !important;
+    margin-right: 14px;
+  }
+  
+
+  .topbar { padding: 16px 18px; }
+
+  .content { padding: 20px 16px 100px; overflow-y: visible; }
+  .main { overflow: visible; }
+
+  .grid-main { grid-template-columns: 1fr; }
+
+  .col-right { gap: 16px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="logo-pill"><img src="Sierra_Main_LogIMG/Sierra_Logo_Orginal.png" alt="Sierra"/></div>
+  </div>
+  <nav class="sb-nav">
+    <div class="nav-section-label">Main</div>
+    <a class="nav-item" href="sierra-dashboard.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Dashboard</span></a>
+    <a class="nav-item" href="sierra-transfer.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg><span>Transactions</span></a>
+    <a class="nav-item" href="sierra-cards.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg><span>Cards</span></a>
+    <a class="nav-item" href="sierra-demo.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>Exchange</span></a>
+    <div class="nav-section-label">Finance</div>
+    <a class="nav-item" href="sierra-demo.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>Analytics</span></a>
+    <a class="nav-item" href="sierra-demo.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>Savings</span></a>
+    <a class="nav-item" href="sierra-demo.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Referrals</span><span class="nav-badge">3</span></a>
+    <div class="nav-section-label">Account</div>
+    <a class="nav-item" href="sierra-demo.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg><span>Profile</span></a>
+    <a class="nav-item active" href="sierra-settings.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93 17.66 6.34M4.93 4.93 6.34 6.34M12 2v2M12 20v2M2 12h2M20 12h2M17.66 17.66l1.41 1.41M6.34 17.66l-1.41 1.41"/></svg><span>Settings</span></a>
+  </nav>
+  <div class="sb-user">
+    <div class="sb-avatar">LM</div>
+    <div class="user-info"><div class="user-name">Luka Marić</div><div class="user-role">Personal · Pro</div></div>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <button class="mob-menu-btn" id="mobMenuBtn" style="
+      display:none; align-items:center; justify-content:center;
+      width:38px; height:38px; border-radius:10px;
+      background:var(--card); border:1px solid var(--border);
+      color:var(--sub); cursor:pointer; flex-shrink:0;
+    ">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <line x1="3" y1="12" x2="21" y2="12"/>
+        <line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+    <div class="topbar-left">
+      <h2>Settings</h2>
+      <p>Manage your account, security and preferences</p>
+    </div>
+    <div class="topbar-right">
+      <div class="tb-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="tb-notif-dot"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="settings-layout">
+
+      <div class="settings-nav">
+        <div class="sn-item active" onclick="showSection('profile',this)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>
+          Profile
+        </div>
+        <div class="sn-item" onclick="showSection('security',this)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Security
+        </div>
+        <div class="sn-item" onclick="showSection('notifications',this)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          Notifications
+        </div>
+        <div class="sn-item" onclick="showSection('preferences',this)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93 17.66 6.34M4.93 4.93 6.34 6.34M12 2v2M12 20v2M2 12h2M20 12h2M17.66 17.66l1.41 1.41M6.34 17.66l-1.41 1.41"/></svg>
+          Preferences
+        </div>
+        <div class="sn-item" onclick="showSection('plan',this)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          Plan & Billing
+        </div>
+        <div class="sn-item" onclick="showSection('sessions',this)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          Devices
+        </div>
+        <div class="sn-divider"></div>
+        <div class="sn-item danger" onclick="showSection('danger',this)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Danger Zone
+        </div>
+      </div>
+
+      <div id="sectionWrap">
+
+        <div class="s-section active" id="sec-profile">
+
+          <div class="s-card">
+            <div class="profile-hero">
+              <div class="profile-avatar-wrap">
+                <div class="profile-avatar">LM</div>
+                <div class="avatar-edit" onclick="toast('Photo upload opened')">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                </div>
+              </div>
+              <div class="profile-info">
+                <h3>Luka Marić</h3>
+                <p>luka.maric@email.com · +385 91 234 5678</p>
+                <div class="profile-badges">
+                  <span class="p-badge pro">Sierra Pro</span>
+                  <span class="p-badge verified">✓ Verified</span>
+                  <span class="p-badge kyc">KYC Level 2</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="s-row">
+              <div class="s-row-left">
+                <div class="s-row-icon" style="background:rgba(91,99,183,0.12)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7B84D4" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg></div>
+                <div class="s-row-info"><div class="s-row-label">Full Name</div><div class="s-row-desc">Legal name on your account</div></div>
+              </div>
+              <div class="s-row-right"><input class="s-input" type="text" value="Luka Marić"/></div>
+            </div>
+            <div class="s-row">
+              <div class="s-row-left">
+                <div class="s-row-icon" style="background:rgba(78,207,179,0.1)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4ECFB3" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></div>
+                <div class="s-row-info"><div class="s-row-label">Email Address</div><div class="s-row-desc">Used for login and alerts</div></div>
+              </div>
+              <div class="s-row-right"><input class="s-input" type="email" value="luka.maric@email.com"/></div>
+            </div>
+            <div class="s-row">
+              <div class="s-row-left">
+                <div class="s-row-icon" style="background:rgba(245,166,35,0.1)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F5A623" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6 6l.91-.91a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.73 17z"/></svg></div>
+                <div class="s-row-info"><div class="s-row-label">Phone Number</div><div class="s-row-desc">For SMS verification</div></div>
+              </div>
+              <div class="s-row-right"><input class="s-input" type="tel" value="+385 91 234 5678"/></div>
+            </div>
+            <div class="s-row">
+              <div class="s-row-left">
+                <div class="s-row-icon" style="background:rgba(91,99,183,0.1)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7B84D4" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10z"/></svg></div>
+                <div class="s-row-info"><div class="s-row-label">Country of Residence</div></div>
+              </div>
+              <div class="s-row-right">
+                <select class="s-select">
+                  <option>🇭🇷 Croatia</option>
+                  <option>🇩🇪 Germany</option>
+                  <option>🇫🇷 France</option>
+                  <option>🇬🇧 United Kingdom</option>
+                </select>
+              </div>
+            </div>
+            <div class="s-row">
+              <div class="s-row-left">
+                <div class="s-row-icon" style="background:rgba(78,207,179,0.08)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4ECFB3" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+                <div class="s-row-info"><div class="s-row-label">Date of Birth</div><div class="s-row-desc">Cannot be changed after KYC</div></div>
+              </div>
+              <div class="s-row-right"><span class="s-row-value">15 / 03 / 1998</span><span class="s-row-badge warn">Locked</span></div>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:flex-end;gap:10px">
+            <button class="s-card-action" onclick="toast('Changes discarded')">Discard</button>
+            <button style="padding:9px 20px;background:var(--blue);color:#fff;border:none;border-radius:9px;font-family:'Syne',sans-serif;font-weight:600;font-size:0.85rem;cursor:pointer;transition:all 0.18s;box-shadow:0 3px 12px rgba(91,99,183,0.4)" onmouseover="this.style.background='var(--blue-lt)'" onmouseout="this.style.background='var(--blue)'" onclick="toast('✓ Profile saved successfully')">Save Changes</button>
+          </div>
+        </div>
+
+        <div class="s-section" id="sec-security">
+
+          <div class="s-card">
+            <div class="s-card-header">
+              <div class="s-card-title">
+                <div class="s-card-title-icon" style="background:rgba(78,207,179,0.12)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4ECFB3" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+                Security Score
+              </div>
+            </div>
+            <div class="security-score-wrap">
+              <div class="score-ring">
+                <svg width="72" height="72" viewBox="0 0 72 72">
+                  <circle class="score-ring-track" cx="36" cy="36" r="28"/>
+                  <circle class="score-ring-fill" id="scoreRing" cx="36" cy="36" r="28"/>
+                </svg>
+                <div class="score-val">82%</div>
+              </div>
+              <div class="score-info">
+                <h4>Good — 2 improvements available</h4>
+                <p>Your account is well protected. Complete the steps below to reach 100%.</p>
+                <div class="score-steps">
+                  <div class="score-step"><span class="ss-dot done"></span> Strong password set</div>
+                  <div class="score-step"><span class="ss-dot done"></span> 2-Factor Authentication enabled</div>
+                  <div class="score-step"><span class="ss-dot done"></span> Email verified</div>
+                  <div class="score-step"><span class="ss-dot todo"></span> Set up passkey login</div>
+                  <div class="score-step"><span class="ss-dot todo"></span> Add backup email</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="s-card">
+            <div class="s-card-header">
+              <div class="s-card-title"><div class="s-card-title-icon" style="background:rgba(91,99,183,0.12)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7B84D4" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>Password & Login</div>
+            </div>
+            <div class="s-row clickable" onclick="toast('Change password flow opened')">
+              <div class="s-row-left"><div class="s-row-icon" style="background:rgba(91,99,183,0.1)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7B84D4" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><div class="s-row-info"><div class="s-row-label">Change Password</div><div class="s-row-desc">Last changed 45 days ago</div></div></div>
+              <div class="s-row-right"><svg class="s-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>
+            </div>
+            <div class="s-row">
+              <div class="s-row-left"><div class="s-row-icon" style="background:rgba(78,207,179,0.1)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4ECFB3" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div><div class="s-row-info"><div class="s-row-label">Two-Factor Authentication</div><div class="s-row-desc">SMS + Authenticator app</div></div></div>
+              <div class="s-row-right"><span class="s-row-badge on">Enabled</span><label class="toggle"><input type="checkbox" checked onchange="toast(this.checked?'2FA enabled':'2FA disabled — not recommended!')"><div class="toggle-track"></div></label></div>
+            </div>
+            <div class="s-row clickable" onclick="toast('Passkey setup started')">
+              <div class="s-row-left"><div class="s-row-icon" style="background:rgba(245,166,35,0.1)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F5A623" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></div><div class="s-row-info"><div class="s-row-label">Passkey / Biometrics</div><div class="s-row-desc">Face ID, fingerprint, hardware key</div></div></div>
+              <div class="s-row-right"><span class="s-row-badge off">Not set</span><svg class="s-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>
+            </div>
+            <div class="s-row">
+              <div class="s-row-left"><div class="s-row-icon" style="background:rgba(240,107,107,0.1)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F06B6B" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div><div class="s-row-info"><div class="s-row-label">Login Notifications</div><div class="s-row-desc">Email alert on new sign-in</div></div></div>
+              <div class="s-row-right"><label class="toggle"><input type="checkbox" checked onchange="toast('Login alerts updated')"><div class="toggle-track"></div></label></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="s-section" id="sec-notifications">
+          <div class="s-card">
+            <div class="s-card-header"><div class="s-card-title"><div class="s-card-title-icon" style="background:rgba(91,99,183,0.12)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7B84D4" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>Push Notifications</div></div>
+            <div class="s-row"><div class="s-row-left"><div class="s-row-icon" style="background:rgba(78,207,179,0.1)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4ECFB3" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="s-row-info"><div class="s-row-label">Transaction Alerts</div><div class="s-row-desc">Every debit and credit</div></div></div><div class="s-row-right"><label class="toggle"><input type="checkbox" checked onchange="toast('Transaction alerts updated')"><div class="toggle-track"></div></label></div></div>
+            <div class="s-row"><div class="s-row-left"><div class="s-row-icon" style="background:rgba(245,166,35,0.1)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F5A623" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><div class="s-row-info"><div class="s-row-label">Balance Updates</div><div class="s-row-desc">When balance changes significantly</div></div></div><div class="s-row-right"><label class="toggle"><input type="checkbox" checked onchange="toast('Balance alerts updated')"><div class="toggle-track"></div></label></div></div>
+            <div class="s-row"><div class="s-row-left"><div class="s-row-icon" style="background:rgba(91,99,183,0.1)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7B84D4" stroke-width="2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></div><div class="s-row-info"><div class="s-row-label">Transfer Status</div><div class="s-row-desc">When transfers are sent or received</div></div></div><div class="s-row-right"><label class="toggle"><input type="checkbox" checked onchange="toast('Transfer alerts updated')"><div class="toggle-track"></div></label></div></div>
+            <div class="s-row"><div class="s-row-left"><div class="s-row-icon" style="background:rgba(240,107,107,0.1)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F06B6B" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg></div><div class="s-row-info"><div class="s-row-label">Security Alerts</div><div class="s-row-desc">Suspicious activity warnings</div></div></div><div class="s-row-right"><label class="toggle"><input type="checkbox" checked onchange="toast('Security alerts updated')"><div class="toggle-track"></div></label></div></div>
+            <div class="s-row"><div class="s-row-left"><div class="s-row-icon" style="background:rgba(165,172,236,0.1)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#A5ACEC" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div><div class="s-row-info"><div class="s-row-label">Promotions & News</div><div class="s-row-desc">Product updates and offers</div></div></div><div class="s-row-right"><label class="toggle"><input type="checkbox" onchange="toast('Marketing updated')"><div class="toggle-track"></div></label></div></div>
+          </div>
+          <div class="s-card">
+            <div class="s-card-header"><div class="s-card-title"><div class="s-card-title-icon" style="background:rgba(78,207,179,0.1)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4ECFB3" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></div>Email Notifications</div></div>
+            <div class="s-row"><div class="s-row-left"><div class="s-row-icon" style="background:rgba(78,207,179,0.1)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4ECFB3" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div class="s-row-info"><div class="s-row-label">Monthly Statements</div><div class="s-row-desc">PDF report every month</div></div></div><div class="s-row-right"><label class="toggle"><input type="checkbox" checked onchange="toast('Monthly statements updated')"><div class="toggle-track"></div></label></div></div>
+            <div class="s-row"><div class="s-row-left"><div class="s-row-icon" style="background:rgba(91,99,183,0.1)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7B84D4" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div class="s-row-info"><div class="s-row-label">Security Digest</div><div class="s-row-desc">Weekly login activity summary</div></div></div><div class="s-row-right"><label class="toggle"><input type="checkbox" checked onchange="toast('Security digest updated')"><div class="toggle-track"></div></label></div></div>
+          </div>
+        </div>
+
+        <div class="s-section" id="sec-preferences">
+          <div class="s-card">
+            <div class="s-card-header"><div class="s-card-title"><div class="s-card-title-icon" style="background:rgba(91,99,183,0.12)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7B84D4" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93 17.66 6.34M4.93 4.93 6.34 6.34M12 2v2M12 20v2M2 12h2M20 12h2M17.66 17.66l1.41 1.41M6.34 17.66l-1.41 1.41"/></svg></div>Display & Language</div></div>
+            <div class="s-row"><div class="s-row-left"><div class="s-row-icon" style="background:rgba(91,99,183,0.1)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7B84D4" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10z"/></svg></div><div class="s-row-info"><div class="s-row-label">Language</div></div></div><div class="s-row-right"><select class="s-select" onchange="toast('Language changed')"><option>English (EN)</option><option>Hrvatski (HR)</option><option>Deutsch (DE)</option><option>Français (FR)</option></select></div></div>
+            <div class="s-row"><div class="s-row-left"><div class="s-row-icon" style="background:rgba(245,166,35,0.1)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F5A623" stroke-width="2"><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></div><div class="s-row-info"><div class="s-row-label">Theme</div><div class="s-row-desc">Interface appearance</div></div></div><div class="s-row-right"><select class="s-select" onchange="toast('Theme updated')"><option>🌙 Dark (Default)</option><option>☀️ Light</option><option>💻 System</option></select></div></div>
+            <div class="s-row"><div class="s-row-left"><div class="s-row-icon" style="background:rgba(78,207,179,0.1)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4ECFB3" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="s-row-info"><div class="s-row-label">Default Currency</div></div></div><div class="s-row-right"><select class="s-select" onchange="toast('Default currency updated')"><option>🇪🇺 EUR — Euro</option><option>🇺🇸 USD — Dollar</option><option>🇬🇧 GBP — Pound</option></select></div></div>
+            <div class="s-row"><div class="s-row-left"><div class="s-row-icon" style="background:rgba(165,172,236,0.1)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#A5ACEC" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div class="s-row-info"><div class="s-row-label">Date Format</div></div></div><div class="s-row-right"><select class="s-select" onchange="toast('Date format saved')"><option>DD/MM/YYYY</option><option>MM/DD/YYYY</option><option>YYYY-MM-DD</option></select></div></div>
+          </div>
+          <div class="s-card">
+            <div class="s-card-header"><div class="s-card-title"><div class="s-card-title-icon" style="background:rgba(240,107,107,0.1)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F06B6B" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>Privacy</div></div>
+            <div class="s-row"><div class="s-row-left"><div class="s-row-icon" style="background:rgba(91,99,183,0.1)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7B84D4" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div><div class="s-row-info"><div class="s-row-label">Hide Balance on Home</div><div class="s-row-desc">Mask amounts for privacy</div></div></div><div class="s-row-right"><label class="toggle"><input type="checkbox" onchange="toast('Balance visibility updated')"><div class="toggle-track"></div></label></div></div>
+            <div class="s-row"><div class="s-row-left"><div class="s-row-icon" style="background:rgba(78,207,179,0.1)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4ECFB3" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><div class="s-row-info"><div class="s-row-label">Analytics & Tracking</div><div class="s-row-desc">Help improve Sierra</div></div></div><div class="s-row-right"><label class="toggle"><input type="checkbox" checked onchange="toast('Analytics preference saved')"><div class="toggle-track"></div></label></div></div>
+          </div>
+        </div>
+
+        <div class="s-section" id="sec-plan">
+          <div class="s-card">
+            <div class="s-card-header"><div class="s-card-title"><div class="s-card-title-icon" style="background:rgba(91,99,183,0.15)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7B84D4" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>Current Plan</div></div>
+            <div class="plan-card">
+              <div class="plan-card-info">
+                <h4>Sierra Pro ⚡</h4>
+                <p>Next billing: June 1, 2026 · €9.99/month</p>
+              </div>
+              <button class="plan-upgrade-btn" onclick="toast('Plan management opened')">Manage Plan</button>
+            </div>
+            <div class="s-row"><div class="s-row-left"><div class="s-row-icon" style="background:rgba(78,207,179,0.1)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4ECFB3" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div><div class="s-row-info"><div class="s-row-label">Free transfers</div><div class="s-row-desc">Unlimited SEPA & SWIFT</div></div></div><div class="s-row-right"><span class="s-row-badge on">Included</span></div></div>
+            <div class="s-row"><div class="s-row-left"><div class="s-row-icon" style="background:rgba(78,207,179,0.1)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4ECFB3" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div><div class="s-row-info"><div class="s-row-label">Multi-currency accounts</div><div class="s-row-desc">30+ currencies</div></div></div><div class="s-row-right"><span class="s-row-badge on">Included</span></div></div>
+            <div class="s-row"><div class="s-row-left"><div class="s-row-icon" style="background:rgba(78,207,179,0.1)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4ECFB3" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div><div class="s-row-info"><div class="s-row-label">1% cashback on all spend</div></div></div><div class="s-row-right"><span class="s-row-badge on">Included</span></div></div>
+            <div class="s-row"><div class="s-row-left"><div class="s-row-icon" style="background:rgba(245,166,35,0.1)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F5A623" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div><div class="s-row-info"><div class="s-row-label">Metal card</div><div class="s-row-desc">Upgrade to Sierra Ultra</div></div></div><div class="s-row-right"><span class="s-row-badge warn">Ultra only</span></div></div>
+          </div>
+          <div class="s-card">
+            <div class="s-card-header"><div class="s-card-title"><div class="s-card-title-icon" style="background:rgba(78,207,179,0.1)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4ECFB3" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div>Payment Method</div><button class="s-card-action" onclick="toast('Add payment method')">+ Add</button></div>
+            <div class="s-row"><div class="s-row-left"><div class="s-row-icon" style="background:rgba(91,99,183,0.1)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7B84D4" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div><div class="s-row-info"><div class="s-row-label">Visa •••• 4821</div><div class="s-row-desc">Expires 09/28</div></div></div><div class="s-row-right"><span class="s-row-badge on">Default</span></div></div>
+          </div>
+        </div>
+
+        <div class="s-section" id="sec-sessions">
+          <div class="s-card">
+            <div class="s-card-header"><div class="s-card-title"><div class="s-card-title-icon" style="background:rgba(91,99,183,0.12)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7B84D4" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>Active Sessions</div><button class="s-card-action" onclick="openModal()">Revoke All</button></div>
+            <div class="device-row">
+              <div class="device-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#7B84D4" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
+              <div class="device-info"><div class="device-name">iPhone 15 Pro · iOS 18</div><div class="device-meta">Zagreb, Croatia · Active now</div></div>
+              <span class="device-badge current">This device</span>
+            </div>
+            <div class="device-row">
+              <div class="device-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#A5ACEC" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+              <div class="device-info"><div class="device-name">MacBook Pro · Chrome 124</div><div class="device-meta">Zagreb, Croatia · 2 hours ago</div></div>
+              <button class="device-revoke" onclick="toast('Session revoked')">Revoke</button>
+            </div>
+            <div class="device-row">
+              <div class="device-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#A5ACEC" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+              <div class="device-info"><div class="device-name">Windows PC · Firefox 126</div><div class="device-meta">Split, Croatia · 3 days ago</div></div>
+              <button class="device-revoke" onclick="toast('Session revoked')">Revoke</button>
+            </div>
+            <div class="device-row">
+              <div class="device-icon" style="background:rgba(240,107,107,0.1)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#F06B6B" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
+              <div class="device-info"><div class="device-name">Unknown Android · Chrome</div><div class="device-meta" style="color:var(--red)">⚠ Munich, Germany · 7 days ago</div></div>
+              <button class="device-revoke" onclick="toast('⚠ Suspicious session revoked')">Revoke</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="s-section" id="sec-danger">
+          <div class="s-card danger-zone">
+            <div class="s-card-header"><div class="s-card-title" style="color:var(--red)"><div class="s-card-title-icon" style="background:rgba(240,107,107,0.12)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F06B6B" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>Danger Zone</div></div>
+            <div class="dz-row"><div class="dz-info"><h4>Download My Data</h4><p>Export all your personal data and transaction history as CSV/JSON.</p></div><button class="dz-btn warn" onclick="toast('Data export started — check your email')">Export Data</button></div>
+            <div class="dz-row"><div class="dz-info"><h4>Temporarily Suspend Account</h4><p>Block all card payments and transfers until you reactivate.</p></div><button class="dz-btn warn" onclick="openModal('suspend')">Suspend Account</button></div>
+            <div class="dz-row"><div class="dz-info"><h4>Close Account</h4><p>Permanently delete your Sierra account. This cannot be undone. Ensure your balance is €0 before closing.</p></div><button class="dz-btn danger" onclick="openModal('delete')">Close Account</button></div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalBox">
+    <div class="modal-icon" id="modalIcon"></div>
+    <h3 id="modalTitle"></h3>
+    <p id="modalDesc"></p>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeModal()">Cancel</button>
+      <button class="modal-confirm" id="modalConfirm" onclick="confirmModal()"></button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<div class="mob-overlay" id="mobOverlay"></div>
+
+<script>
+function showSection(id, el){
+  document.querySelectorAll('.s-section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  document.querySelectorAll('.sn-item').forEach(i=>i.classList.remove('active'));
+  el.classList.add('active');
+}
+
+requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  const ring = document.getElementById('scoreRing');
+  if(ring){ const c=2*Math.PI*28; ring.style.strokeDashoffset = c-(c*0.82); }
+}));
+
+let modalType = '';
+function openModal(type='revoke'){
+  modalType = type;
+  const icon = document.getElementById('modalIcon');
+  const title = document.getElementById('modalTitle');
+  const desc = document.getElementById('modalDesc');
+  const btn = document.getElementById('modalConfirm');
+  if(type==='delete'){
+    icon.style.background='rgba(240,107,107,0.12)';icon.innerHTML='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F06B6B" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
+    title.textContent='Close Account?';desc.textContent='This will permanently delete your Sierra account and all data. This action cannot be undone.';
+    btn.textContent='Delete Account';btn.className='modal-confirm red';
+  } else if(type==='suspend'){
+    icon.style.background='rgba(245,166,35,0.12)';icon.innerHTML='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F5A623" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
+    title.textContent='Suspend Account?';desc.textContent='All card payments and transfers will be blocked until you manually reactivate your account.';
+    btn.textContent='Suspend';btn.className='modal-confirm amber';
+  } else {
+    icon.style.background='rgba(240,107,107,0.12)';icon.innerHTML='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F06B6B" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+    title.textContent='Revoke All Sessions?';desc.textContent='This will sign out all devices except this one. You will need to log in again on other devices.';
+    btn.textContent='Revoke All';btn.className='modal-confirm red';
+  }
+  document.getElementById('modalOverlay').classList.add('show');
+}
+function closeModal(){document.getElementById('modalOverlay').classList.remove('show')}
+function confirmModal(){
+  closeModal();
+  const msgs={delete:'Account closure request submitted',suspend:'Account suspended',revoke:'All other sessions revoked'};
+  toast(msgs[modalType]||'Done');
+}
+document.getElementById('modalOverlay').addEventListener('click',function(e){if(e.target===this)closeModal()});
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.innerHTML=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7B84D4" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 8 12 12 14 14"/></svg> ${msg}`;
+  t.style.opacity='1';t.style.transform='translateY(0)';
+  clearTimeout(t._t);t._t=setTimeout(()=>{t.style.opacity='0';t.style.transform='translateY(8px)'},2400);
+}
+
+const sidebar     = document.querySelector('.sidebar');
+const mobOverlay  = document.getElementById('mobOverlay');
+const mobMenuBtn  = document.getElementById('mobMenuBtn');
+
+function openDrawer()  { sidebar.classList.add('open');  mobOverlay.classList.add('show'); }
+function closeDrawer() { sidebar.classList.remove('open'); mobOverlay.classList.remove('show'); }
+
+mobMenuBtn?.addEventListener('click', openDrawer);
+mobOverlay?.addEventListener('click', closeDrawer);
+
+document.querySelectorAll('.nav-item').forEach(el =>
+  el.addEventListener('click', closeDrawer)
+);
+</script>
+</body>
+</html>

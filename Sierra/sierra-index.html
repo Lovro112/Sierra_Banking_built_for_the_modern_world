@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sierra — Sign In</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:    #0B0C1A;
+      --panel:   #10112A;
+      --card:    #14152E;
+      --border:  rgba(91,99,183,0.18);
+      --blue:    #5B63B7;
+      --blue-lt: #7B84D4;
+      --blue-dk: #3D4490;
+      --glow:    rgba(91,99,183,0.35);
+      --text:    #EEF0FF;
+      --muted:   #7A7FA8;
+      --error:   #F06B6B;
+      --success: #4ECFB3;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--navy);
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      height: 100vh;
+    }
+
+    .brand-panel {
+      position: relative;
+      background: var(--panel);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 48px 56px;
+      overflow: hidden;
+    }
+
+    .brand-panel::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(135deg,
+          transparent 0%,
+          transparent 40%,
+          rgba(91,99,183,0.07) 40%,
+          rgba(91,99,183,0.07) 55%,
+          transparent 55%,
+          transparent 68%,
+          rgba(91,99,183,0.05) 68%,
+          rgba(91,99,183,0.05) 80%,
+          transparent 80%
+        );
+      pointer-events: none;
+    }
+
+    .brand-panel::after {
+      content: '';
+      position: absolute;
+      bottom: -180px;
+      left: -80px;
+      width: 520px;
+      height: 520px;
+      background: radial-gradient(circle, rgba(91,99,183,0.22) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .stripes {
+      position: absolute;
+      top: -60px;
+      right: -30px;
+      width: 340px;
+      height: 340px;
+      transform: rotate(0deg);
+      opacity: 0.13;
+    }
+    .stripes span {
+      display: block;
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      border-radius: 4px;
+    }
+    .stripe-1 {
+      background: linear-gradient(135deg, var(--blue) 0%, var(--blue-lt) 100%);
+      clip-path: polygon(56% 0%, 70% 0%, 44% 100%, 30% 100%);
+    }
+    .stripe-2 {
+      background: linear-gradient(135deg, var(--blue) 0%, var(--blue-lt) 100%);
+      clip-path: polygon(68% 0%, 82% 0%, 56% 100%, 42% 100%);
+    }
+    .stripe-3 {
+      background: linear-gradient(135deg, var(--blue) 0%, var(--blue-lt) 100%);
+      clip-path: polygon(80% 0%, 94% 0%, 68% 100%, 54% 100%);
+    }
+
+    .logo-wrap {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255,255,255,0.94);
+      border-radius: 14px;
+      padding: 10px 20px;
+      width: fit-content;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.1);
+    }
+    .logo-wrap img {
+      height: 36px;
+      width: auto;
+      display: block;
+    }
+
+    .brand-body {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 20px 0 40px;
+    }
+    .brand-tagline {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2rem, 3.2vw, 2.8rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 20px;
+    }
+    .brand-tagline span {
+      background: linear-gradient(120deg, var(--blue-lt), #9BA3F0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .brand-desc {
+      font-size: 0.97rem;
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 340px;
+    }
+
+    .feature-row {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      background: rgba(91,99,183,0.1);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.875rem;
+      color: var(--text);
+      transition: background 0.2s;
+    }
+    .feature-item:hover { background: rgba(91,99,183,0.16); }
+    .feature-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--blue-lt);
+      flex-shrink: 0;
+      box-shadow: 0 0 8px var(--glow);
+    }
+
+    .form-panel {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      background: var(--navy);
+      position: relative;
+    }
+
+    .form-panel::before {
+      content: '';
+      position: absolute;
+      top: -200px; right: -200px;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(91,99,183,0.08) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .form-card {
+      width: 100%;
+      max-width: 420px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .form-header {
+      margin-bottom: 36px;
+    }
+    .form-header h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.85rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .form-header p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .form-header p a {
+      color: var(--blue-lt);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .form-header p a:hover { text-decoration: underline; }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      margin-bottom: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .field label {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .input-wrap {
+      position: relative;
+    }
+    .input-wrap svg {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      opacity: 0.45;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .input-wrap input {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px 13px 42px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .input-wrap input::placeholder { color: #3A3D5C; }
+    .input-wrap input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(91,99,183,0.18);
+    }
+    .input-wrap input:focus + svg,
+    .input-wrap:focus-within svg { opacity: 0.8; }
+
+    .eye-btn {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--muted);
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      transition: color 0.2s;
+    }
+    .eye-btn:hover { color: var(--blue-lt); }
+
+    .options-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 16px 0 24px;
+    }
+    .remember {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.875rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .remember input[type="checkbox"] {
+      appearance: none;
+      width: 17px; height: 17px;
+      border: 1.5px solid var(--border);
+      border-radius: 5px;
+      background: var(--card);
+      cursor: pointer;
+      position: relative;
+      transition: all 0.15s;
+    }
+    .remember input[type="checkbox"]:checked {
+      background: var(--blue);
+      border-color: var(--blue);
+    }
+    .remember input[type="checkbox"]:checked::after {
+      content: '';
+      position: absolute;
+      top: 2px; left: 5px;
+      width: 5px; height: 8px;
+      border: 2px solid #fff;
+      border-top: none;
+      border-left: none;
+      transform: rotate(45deg);
+    }
+    .forgot {
+      font-size: 0.875rem;
+      color: var(--blue-lt);
+      text-decoration: none;
+      font-weight: 500;
+      transition: opacity 0.2s;
+    }
+    .forgot:hover { opacity: 0.75; }
+
+    .btn-sign-in {
+      width: 100%;
+      background: linear-gradient(135deg, var(--blue-dk), var(--blue));
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 4px 20px rgba(91,99,183,0.4);
+    }
+    .btn-sign-in::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.08), transparent);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .btn-sign-in:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 28px rgba(91,99,183,0.55);
+    }
+    .btn-sign-in:hover::before { opacity: 1; }
+    .btn-sign-in:active { transform: translateY(0); }
+    .btn-sign-in.loading { pointer-events: none; }
+    .btn-sign-in .btn-text { transition: opacity 0.2s; }
+    .btn-sign-in .spinner {
+      display: none;
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 20px; height: 20px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+    .btn-sign-in.loading .btn-text { opacity: 0; }
+    .btn-sign-in.loading .spinner { display: block; }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 24px 0;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .divider span {
+      font-size: 0.78rem;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+
+    .alt-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .btn-alt {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s, background 0.2s;
+    }
+    .btn-alt:hover {
+      border-color: var(--blue);
+      color: var(--text);
+      background: rgba(91,99,183,0.08);
+    }
+
+    .error-msg {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: rgba(240,107,107,0.1);
+      border: 1px solid rgba(240,107,107,0.25);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      color: var(--error);
+      margin-bottom: 16px;
+    }
+    .error-msg.show { display: flex; }
+
+    .secure-note {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 28px;
+      font-size: 0.78rem;
+      color: #3A3D5C;
+    }
+    .secure-note svg { opacity: 0.5; }
+
+    @keyframes spin {
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-card > * {
+      animation: fadeUp 0.5s ease both;
+    }
+    .form-card > *:nth-child(1) { animation-delay: 0.05s; }
+    .form-card > *:nth-child(2) { animation-delay: 0.12s; }
+    .form-card > *:nth-child(3) { animation-delay: 0.18s; }
+    .form-card > *:nth-child(4) { animation-delay: 0.24s; }
+    .form-card > *:nth-child(5) { animation-delay: 0.28s; }
+    .form-card > *:nth-child(6) { animation-delay: 0.32s; }
+    .form-card > *:nth-child(7) { animation-delay: 0.36s; }
+    .form-card > *:nth-child(8) { animation-delay: 0.40s; }
+
+    @media (max-width: 768px) {
+      html, body { overflow: auto; }
+      .layout { grid-template-columns: 1fr; height: auto; }
+      .brand-panel { display: none; }
+      .form-panel { min-height: 100vh; padding: 32px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="layout">
+
+  <aside class="brand-panel">
+
+    <div class="stripes" aria-hidden="true">
+      <span class="stripe-1"></span>
+      <span class="stripe-2"></span>
+      <span class="stripe-3"></span>
+    </div>
+
+    <div class="logo-wrap">
+      <img src="Sierra_Main_LogIMG/Sierra_Logo_Orginal.png" alt="Sierra" />
+    </div>
+
+    <div class="brand-body">
+      <h2 class="brand-tagline">
+        Banking built<br/>for the <span>modern world.</span>
+      </h2>
+      <p class="brand-desc">
+        Manage your money, send transfers, and track every transaction — all in one secure, real-time platform.
+      </p>
+    </div>
+
+    <div class="feature-row">
+      <div class="feature-item">
+        <span class="feature-dot"></span>
+        <span>Bank-grade encryption on every transaction</span>
+      </div>
+      <div class="feature-item">
+        <span class="feature-dot"></span>
+        <span>Real-time balance updates &amp; notifications</span>
+      </div>
+      <div class="feature-item">
+        <span class="feature-dot"></span>
+        <span>Multi-currency accounts &amp; instant exchange</span>
+      </div>
+    </div>
+
+  </aside>
+
+  <main class="form-panel">
+    <div class="form-card">
+
+      <div class="form-header">
+        <h1>Welcome back</h1>
+        <p>New to Sierra? <a href="sierra-demo.html">Create an account</a></p>
+      </div>
+
+      <div class="error-msg" id="errorMsg">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span id="errorText">Invalid email or password.</span>
+      </div>
+
+      <div class="field-group">
+        <div class="field">
+          <label for="email">Email address</label>
+          <div class="input-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" color="var(--muted)"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            <input type="email" id="email" placeholder="you@example.com" autocomplete="email" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" color="var(--muted)"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <input type="password" id="password" placeholder="••••••••" autocomplete="current-password" />
+            <button class="eye-btn" id="eyeBtn" type="button" aria-label="Toggle password visibility">
+              <svg id="eyeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="options-row">
+        <label class="remember">
+          <input type="checkbox" id="rememberMe" />
+          Remember me
+        </label>
+        <a href="sierra-demo.html" class="forgot">Forgot password?</a>
+      </div>
+
+      <button class="btn-sign-in" id="signInBtn" type="button">
+        <span class="btn-text">Sign In</span>
+        <div class="spinner"></div>
+      </button>
+
+      <div class="divider"><span>or continue with</span></div>
+
+      <div class="alt-row">
+        <button class="btn-alt" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          Face ID
+        </button>
+        <button class="btn-alt" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 10a2 2 0 0 0-2 2 2 2 0 0 0 2 2 2 2 0 0 0 2-2 2 2 0 0 0-2-2m0 0V4m0 16v-2M4.93 4.93l1.41 1.41M17.66 17.66l-1.41-1.41M4 12H2m20 0h-2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          Passkey
+        </button>
+      </div>
+
+      <p class="secure-note">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Protected by TLS 1.3 encryption
+      </p>
+
+    </div>
+  </main>
+
+</div>
+
+<script>
+  const eyeBtn = document.getElementById('eyeBtn');
+  const pwdInput = document.getElementById('password');
+  const eyeIcon = document.getElementById('eyeIcon');
+
+  eyeBtn.addEventListener('click', () => {
+    const isPass = pwdInput.type === 'password';
+    pwdInput.type = isPass ? 'text' : 'password';
+    eyeIcon.innerHTML = isPass
+      ? `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>`
+      : `<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>`;
+  });
+
+  // ── sign in button ──
+  const signInBtn = document.getElementById('signInBtn');
+  const errorMsg  = document.getElementById('errorMsg');
+  const errorText = document.getElementById('errorText');
+
+  signInBtn.addEventListener('click', () => {
+    const email = document.getElementById('email').value.trim();
+    const pwd   = document.getElementById('password').value;
+
+    errorMsg.classList.remove('show');
+
+    if (!email || !pwd) {
+      errorText.textContent = 'Please enter your email and password.';
+      errorMsg.classList.add('show');
+      return;
+    }
+    if (!/\S+@\S+\.\S+/.test(email)) {
+      errorText.textContent = 'Please enter a valid email address.';
+      errorMsg.classList.add('show');
+      return;
+    }
+
+    signInBtn.classList.add('loading');
+
+    setTimeout(() => {
+      signInBtn.classList.remove('loading');
+      if (email !== 'demo@sierra.app' || pwd !== 'password') {
+        errorText.textContent = 'Invalid email or password. Try demo@sierra.app / password';
+        errorMsg.classList.add('show');
+      } else {
+        signInBtn.style.background = 'linear-gradient(135deg, #1a6e56, #2db896)';
+        signInBtn.querySelector('.btn-text').textContent = '✓ Signed In';
+        setTimeout(() => {
+          window.location.href = 'sierra-dashboard.html';
+        }, 800);
+      }
+    }, 1600);
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') signInBtn.click();
+  });
+</script>
+</body>
+</html>

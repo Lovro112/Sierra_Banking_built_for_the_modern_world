@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sierra — Coming Soon</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --navy:   #0B0C1A;
+  --panel:  #10112A;
+  --card:   #14152E;
+  --card2:  #181934;
+  --border: rgba(91,99,183,0.16);
+  --blue:   #5B63B7;
+  --blue-lt:#7B84D4;
+  --blue-dk:#3D4490;
+  --glow:   rgba(91,99,183,0.35);
+  --text:   #EEF0FF;
+  --sub:    #A8AECE;
+  --muted:  #636789;
+  --green:  #4ECFB3;
+  --red:    #F06B6B;
+  --amber:  #F5A623;
+}
+
+html,body{
+  min-height:100%;background:var(--navy);
+  font-family:'DM Sans',sans-serif;color:var(--text);
+  overflow-x:hidden;
+}
+
+.bg-layer{
+  position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;
+}
+.bg-orb{position:absolute;border-radius:50%}
+.bg-orb-1{width:700px;height:700px;top:-200px;left:-200px;background:radial-gradient(circle,rgba(91,99,183,0.12) 0%,transparent 65%)}
+.bg-orb-2{width:600px;height:600px;bottom:-150px;right:-100px;background:radial-gradient(circle,rgba(61,68,144,0.14) 0%,transparent 65%)}
+.bg-orb-3{width:400px;height:400px;top:40%;left:55%;background:radial-gradient(circle,rgba(78,207,179,0.05) 0%,transparent 70%)}
+.bg-stripes{
+  position:absolute;top:0;right:0;width:50%;height:100%;
+  background:linear-gradient(135deg,
+    transparent 0%,transparent 38%,
+    rgba(91,99,183,0.04) 38%,rgba(91,99,183,0.04) 48%,
+    transparent 48%,transparent 62%,
+    rgba(91,99,183,0.03) 62%,rgba(91,99,183,0.03) 70%,
+    transparent 70%
+  );
+}
+
+.page{
+  position:relative;z-index:1;
+  min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:40px 24px;
+}
+
+.logo-wrap{
+  display:inline-flex;align-items:center;
+  background:rgba(255,255,255,0.93);
+  border-radius:12px;padding:8px 18px;
+  box-shadow:0 4px 24px rgba(0,0,0,0.3);
+  margin-bottom:52px;
+  animation:fadeDown 0.5s ease both;
+}
+.logo-wrap img{height:30px;width:auto}
+
+.hero{text-align:center;max-width:640px;margin:0 auto 52px}
+
+.thank-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(78,207,179,0.1);border:1px solid rgba(78,207,179,0.22);
+  border-radius:30px;padding:6px 16px;
+  font-size:0.78rem;font-weight:600;color:var(--green);
+  letter-spacing:0.04em;text-transform:uppercase;
+  margin-bottom:22px;
+  animation:fadeUp 0.5s ease 0.1s both;
+}
+.thank-badge-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 2s ease infinite}
+
+.hero h1{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(2.2rem,5vw,3.4rem);
+  font-weight:800;letter-spacing:-0.03em;line-height:1.08;
+  margin-bottom:20px;
+  animation:fadeUp 0.5s ease 0.16s both;
+}
+.hero h1 .gradient{
+  background:linear-gradient(120deg,var(--blue-lt) 0%,#9BA3F0 50%,var(--green) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+
+.hero p{
+  font-size:1.05rem;color:var(--sub);line-height:1.7;
+  max-width:520px;margin:0 auto 32px;
+  animation:fadeUp 0.5s ease 0.22s both;
+}
+
+.demo-notice{
+  display:inline-flex;align-items:flex-start;gap:12px;
+  background:rgba(245,166,35,0.07);border:1px solid rgba(245,166,35,0.2);
+  border-radius:14px;padding:14px 20px;
+  max-width:520px;margin:0 auto;text-align:left;
+  animation:fadeUp 0.5s ease 0.28s both;
+}
+.demo-notice svg{flex-shrink:0;margin-top:1px;color:var(--amber)}
+.demo-notice-text{font-size:0.85rem;color:var(--sub);line-height:1.6}
+.demo-notice-text strong{color:var(--amber);font-weight:600}
+
+.waitlist-card{
+  width:100%;max-width:500px;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:20px;padding:32px;
+  margin-bottom:40px;
+  animation:fadeUp 0.5s ease 0.32s both;
+  box-shadow:0 16px 60px rgba(0,0,0,0.3);
+}
+.waitlist-card h2{
+  font-family:'Syne',sans-serif;font-size:1.15rem;font-weight:700;
+  margin-bottom:6px;
+}
+.waitlist-card p{font-size:0.85rem;color:var(--muted);margin-bottom:22px}
+
+.wl-field{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}
+.wl-label{font-size:0.75rem;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:var(--muted)}
+.wl-input-wrap{position:relative}
+.wl-input-wrap svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);opacity:0.4;pointer-events:none;transition:opacity 0.2s}
+.wl-input{
+  width:100%;background:var(--card2);border:1px solid var(--border);
+  border-radius:11px;padding:12px 13px 12px 40px;
+  color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.9rem;
+  outline:none;transition:border-color 0.2s,box-shadow 0.2s;
+}
+.wl-input::placeholder{color:#3A3D5C}
+.wl-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(91,99,183,0.15)}
+.wl-input:focus + svg,.wl-input-wrap:focus-within svg{opacity:0.8}
+/* fix svg order (icon before input trick via wrapper) */
+.wl-input-wrap .wl-input{order:1}
+.wl-input-wrap svg{order:0}
+
+.wl-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+.wl-select{
+  width:100%;background:var(--card2);border:1px solid var(--border);
+  border-radius:11px;padding:12px 32px 12px 40px;
+  color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.88rem;
+  outline:none;-webkit-appearance:none;appearance:none;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23636789' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;
+  transition:border-color 0.2s;
+}
+.wl-select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(91,99,183,0.15)}
+
+.wl-submit{
+  width:100%;padding:14px;margin-top:8px;
+  background:linear-gradient(135deg,var(--blue-dk),var(--blue));
+  color:#fff;border:none;border-radius:12px;
+  font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;
+  cursor:pointer;position:relative;overflow:hidden;
+  transition:transform 0.15s,box-shadow 0.2s;
+  box-shadow:0 4px 20px rgba(91,99,183,0.4);
+  display:flex;align-items:center;justify-content:center;gap:10px;
+}
+.wl-submit::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.08),transparent);opacity:0;transition:opacity 0.2s}
+.wl-submit:hover{transform:translateY(-1px);box-shadow:0 6px 28px rgba(91,99,183,0.55)}
+.wl-submit:hover::before{opacity:1}
+.wl-submit:active{transform:translateY(0)}
+.wl-submit.loading{pointer-events:none}
+.wl-submit .btn-text{transition:opacity 0.2s}
+.wl-submit .spinner{display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:21px;height:21px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.6s linear infinite}
+.wl-submit.loading .btn-text{opacity:0}
+.wl-submit.loading .spinner{display:block}
+
+.wl-privacy{font-size:0.72rem;color:var(--muted);text-align:center;margin-top:12px;line-height:1.5}
+
+.success-state{display:none;text-align:center;padding:10px 0}
+.success-state.show{display:block}
+.success-check{
+  width:64px;height:64px;border-radius:50%;
+  background:rgba(78,207,179,0.12);border:2px solid rgba(78,207,179,0.25);
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 16px;animation:pulse 2s ease infinite;
+}
+.success-state h3{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;margin-bottom:6px}
+.success-state p{font-size:0.85rem;color:var(--muted);line-height:1.6}
+.success-position{
+  display:inline-block;margin-top:14px;
+  background:rgba(91,99,183,0.12);border:1px solid var(--border);
+  border-radius:9px;padding:8px 18px;
+  font-size:0.82rem;color:var(--sub);
+}
+.success-position span{color:var(--blue-lt);font-family:'Syne',sans-serif;font-weight:700}
+
+.features-strip{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:14px;
+  max-width:700px;width:100%;margin-bottom:40px;
+  animation:fadeUp 0.5s ease 0.38s both;
+}
+.feat-box{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:14px;padding:18px 16px;text-align:center;
+  transition:border-color 0.2s,transform 0.2s;
+}
+.feat-box:hover{border-color:rgba(91,99,183,0.4);transform:translateY(-3px)}
+.feat-icon{font-size:1.6rem;margin-bottom:8px}
+.feat-title{font-family:'Syne',sans-serif;font-size:0.85rem;font-weight:700;margin-bottom:4px}
+.feat-desc{font-size:0.75rem;color:var(--muted);line-height:1.5}
+
+.roadmap{
+  max-width:500px;width:100%;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:24px;margin-bottom:40px;
+  animation:fadeUp 0.5s ease 0.44s both;
+}
+.roadmap h3{font-family:'Syne',sans-serif;font-size:0.9rem;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.rm-item{display:flex;align-items:flex-start;gap:14px;margin-bottom:14px;position:relative}
+.rm-item:last-child{margin-bottom:0}
+.rm-item::before{content:'';position:absolute;left:15px;top:30px;bottom:-14px;width:1px;background:var(--border)}
+.rm-item:last-child::before{display:none}
+.rm-dot{
+  width:30px;height:30px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;font-size:0.75rem;font-weight:700;
+}
+.rm-dot.done{background:rgba(78,207,179,0.15);color:var(--green);border:1.5px solid rgba(78,207,179,0.3)}
+.rm-dot.active{background:rgba(91,99,183,0.2);color:var(--blue-lt);border:1.5px solid var(--blue);box-shadow:0 0 10px var(--glow)}
+.rm-dot.soon{background:rgba(255,255,255,0.04);color:var(--muted);border:1.5px solid var(--border)}
+.rm-info{padding-top:4px}
+.rm-title{font-size:0.85rem;font-weight:600}
+.rm-desc{font-size:0.74rem;color:var(--muted);margin-top:2px}
+.rm-tag{display:inline-block;margin-top:5px;padding:2px 8px;border-radius:5px;font-size:0.68rem;font-weight:600}
+.rm-tag.done{background:rgba(78,207,179,0.1);color:var(--green)}
+.rm-tag.active{background:rgba(91,99,183,0.15);color:var(--blue-lt)}
+.rm-tag.soon{background:rgba(255,255,255,0.04);color:var(--muted)}
+
+.back-link{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:0.85rem;color:var(--muted);text-decoration:none;
+  padding:9px 18px;border:1px solid var(--border);border-radius:10px;
+  background:var(--card);transition:all 0.2s;
+  animation:fadeUp 0.5s ease 0.5s both;
+  margin-bottom:20px;
+}
+.back-link:hover{border-color:var(--blue);color:var(--text)}
+
+.footer{
+  font-size:0.75rem;color:var(--muted);text-align:center;
+  padding-top:12px;border-top:1px solid var(--border);
+  max-width:500px;width:100%;
+  animation:fadeUp 0.5s ease 0.54s both;
+  line-height:1.8;
+}
+.footer a{color:var(--blue-lt);text-decoration:none}
+.footer a:hover{text-decoration:underline}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(78,207,179,0.25)}50%{box-shadow:0 0 0 10px rgba(78,207,179,0)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+@media(max-width:600px){
+  .features-strip{grid-template-columns:1fr 1fr}
+  .wl-row{grid-template-columns:1fr}
+  .hero h1{font-size:2rem}
+}
+@media(max-width:380px){
+  .features-strip{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-layer">
+  <div class="bg-orb bg-orb-1"></div>
+  <div class="bg-orb bg-orb-2"></div>
+  <div class="bg-orb bg-orb-3"></div>
+  <div class="bg-stripes"></div>
+</div>
+
+<div class="page">
+
+  <div class="logo-wrap">
+    <img src="Sierra_Main_LogIMG/Sierra_Logo_Orginal.png" alt="Sierra"/>
+  </div>
+
+  <div class="hero">
+    <div class="thank-badge">
+      <span class="thank-badge-dot"></span>
+      Thank you for your interest
+    </div>
+    <h1>
+      Sierra is currently<br/>
+      in <span class="gradient">Demo Mode.</span>
+    </h1>
+    <p>
+      We're incredibly grateful you want to be part of Sierra. Right now, this is a design demo showcasing what Sierra will look and feel like — real accounts aren't open yet.
+    </p>
+    <div class="demo-notice">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <div class="demo-notice-text">
+        <strong>Demo only — no real accounts or transactions.</strong> To try the demo, go back and log in with <strong>demo@sierra.app</strong> and password <strong>password</strong>.
+      </div>
+    </div>
+  </div>
+
+  <div class="waitlist-card">
+
+    <div id="formState">
+      <h2>Join the Waitlist</h2>
+      <p>Be first to know when Sierra opens to the public. No spam — ever.</p>
+
+      <div class="wl-row">
+        <div class="wl-field">
+          <label class="wl-label">First Name</label>
+          <div class="wl-input-wrap">
+            <input class="wl-input" type="text" id="firstName" placeholder="Luka" style="padding-left:13px"/>
+          </div>
+        </div>
+        <div class="wl-field">
+          <label class="wl-label">Last Name</label>
+          <div class="wl-input-wrap">
+            <input class="wl-input" type="text" id="lastName" placeholder="Marić" style="padding-left:13px"/>
+          </div>
+        </div>
+      </div>
+
+      <div class="wl-field">
+        <label class="wl-label">Email Address</label>
+        <div class="wl-input-wrap">
+          <input class="wl-input" type="email" id="wlEmail" placeholder="you@example.com"/>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="position:absolute;left:13px;top:50%;transform:translateY(-50%);opacity:0.4;pointer-events:none"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+        </div>
+      </div>
+
+      <div class="wl-field">
+        <label class="wl-label">Country</label>
+        <div class="wl-input-wrap">
+          <select class="wl-select" id="wlCountry" style="padding-left:13px">
+            <option value="">Select your country…</option>
+            <option>🇭🇷 Croatia</option>
+            <option>🇩🇪 Germany</option>
+            <option>🇫🇷 France</option>
+            <option>🇮🇹 Italy</option>
+            <option>🇪🇸 Spain</option>
+            <option>🇳🇱 Netherlands</option>
+            <option>🇦🇹 Austria</option>
+            <option>🇸🇮 Slovenia</option>
+            <option>🇬🇧 United Kingdom</option>
+            <option>🇺🇸 United States</option>
+            <option>🌍 Other</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="wl-field">
+        <label class="wl-label">I'm most interested in</label>
+        <div class="wl-input-wrap">
+          <select class="wl-select" style="padding-left:13px">
+            <option>💳 Personal banking & cards</option>
+            <option>💸 International transfers</option>
+            <option>🔄 Currency exchange</option>
+            <option>📊 Spending analytics</option>
+            <option>🏢 Business account</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="wl-submit" id="wlBtn" onclick="submitWaitlist()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M22 17a10 10 0 0 1-20 0"/><path d="M6 11V7a6 6 0 0 1 12 0v4"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+        <span class="btn-text">Join the Waitlist</span>
+        <div class="spinner"></div>
+      </button>
+      <div class="wl-privacy">🔒 Your data is never shared. Unsubscribe any time.</div>
+    </div>
+
+    <div class="success-state" id="successState">
+      <div class="success-check">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4ECFB3" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h3>You're on the list! 🎉</h3>
+      <p>We'll email you the moment Sierra opens for real accounts. You'll be among the very first to get access.</p>
+      <div class="success-position">Your waitlist position: <span id="posNum">#---</span></div>
+    </div>
+
+  </div>
+
+  <div class="features-strip">
+    <div class="feat-box">
+      <div class="feat-icon" style="animation:float 3s ease infinite">⚡</div>
+      <div class="feat-title">Instant Transfers</div>
+      <div class="feat-desc">Send money anywhere in the world in seconds, not days.</div>
+    </div>
+    <div class="feat-box">
+      <div class="feat-icon" style="animation:float 3s ease 0.4s infinite">🔒</div>
+      <div class="feat-title">Bank-Grade Security</div>
+      <div class="feat-desc">TLS 1.3, biometric login, and real-time fraud detection.</div>
+    </div>
+    <div class="feat-box">
+      <div class="feat-icon" style="animation:float 3s ease 0.8s infinite">🌍</div>
+      <div class="feat-title">30+ Currencies</div>
+      <div class="feat-desc">Hold, send and exchange money in any major currency.</div>
+    </div>
+    <div class="feat-box">
+      <div class="feat-icon" style="animation:float 3s ease 1.2s infinite">📊</div>
+      <div class="feat-title">Smart Analytics</div>
+      <div class="feat-desc">See exactly where your money goes with live spending charts.</div>
+    </div>
+    <div class="feat-box">
+      <div class="feat-icon" style="animation:float 3s ease 1.6s infinite">💳</div>
+      <div class="feat-title">Virtual & Physical Cards</div>
+      <div class="feat-desc">Visa & Mastercard cards, Apple Pay, and instant freeze.</div>
+    </div>
+    <div class="feat-box">
+      <div class="feat-icon" style="animation:float 3s ease 2s infinite">🎁</div>
+      <div class="feat-title">1% Cashback</div>
+      <div class="feat-desc">Earn real cashback on every purchase with Sierra Pro.</div>
+    </div>
+  </div>
+
+  <div class="roadmap">
+    <h3>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--blue-lt)" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Sierra Development Roadmap
+    </h3>
+    <div class="rm-item">
+      <div class="rm-dot done">✓</div>
+      <div class="rm-info">
+        <div class="rm-title">UI / UX Design System</div>
+        <div class="rm-desc">All 5 core pages designed — Login, Dashboard, Transfer, Cards, Settings.</div>
+        <span class="rm-tag done">Completed</span>
+      </div>
+    </div>
+    <div class="rm-item">
+      <div class="rm-dot done">✓</div>
+      <div class="rm-info">
+        <div class="rm-title">Interactive Demo</div>
+        <div class="rm-desc">Fully functional frontend prototype with live data simulation.</div>
+        <span class="rm-tag done">Completed</span>
+      </div>
+    </div>
+    <div class="rm-item">
+      <div class="rm-dot active">→</div>
+      <div class="rm-info">
+        <div class="rm-title">Backend & Authentication</div>
+        <div class="rm-desc">JWT auth system, user database, ACID-compliant transaction engine.</div>
+        <span class="rm-tag active">In Progress</span>
+      </div>
+    </div>
+    <div class="rm-item">
+      <div class="rm-dot soon">○</div>
+      <div class="rm-info">
+        <div class="rm-title">Payment Infrastructure</div>
+        <div class="rm-desc">SEPA / SWIFT integration, ISO 20022, real-time card processing.</div>
+        <span class="rm-tag soon">Coming Soon</span>
+      </div>
+    </div>
+    <div class="rm-item">
+      <div class="rm-dot soon">○</div>
+      <div class="rm-info">
+        <div class="rm-title">Beta Launch</div>
+        <div class="rm-desc">Waitlist users get early access. Limited spots available.</div>
+        <span class="rm-tag soon">Coming Soon</span>
+      </div>
+    </div>
+  </div>
+
+  <a class="back-link" href="sierra-index.html">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+    Back to Demo Login
+  </a>
+
+  <div class="footer">
+    © 2026 Sierra Financial Technologies · Built as a school project demo<br/>
+    <a href="#">Privacy Policy</a> · <a href="#">Terms of Service</a> · <a href="#">Contact</a>
+  </div>
+
+</div>
+
+<script>
+function submitWaitlist(){
+  const email = document.getElementById('wlEmail').value.trim();
+  const first = document.getElementById('firstName').value.trim();
+
+  if(!first){
+    shake('firstName'); return;
+  }
+  if(!email || !/\S+@\S+\.\S+/.test(email)){
+    shake('wlEmail'); return;
+  }
+
+  const btn = document.getElementById('wlBtn');
+  btn.classList.add('loading');
+
+  setTimeout(()=>{
+    btn.classList.remove('loading');
+    document.getElementById('formState').style.display = 'none';
+    const ss = document.getElementById('successState');
+    ss.classList.add('show');
+    // random queue position
+    document.getElementById('posNum').textContent = '#' + (Math.floor(Math.random()*800)+120);
+  }, 1800);
+}
+
+function shake(id){
+  const el = document.getElementById(id);
+  el.style.borderColor = 'var(--red)';
+  el.style.boxShadow = '0 0 0 3px rgba(240,107,107,0.15)';
+  el.animate([
+    {transform:'translateX(0)'},
+    {transform:'translateX(-6px)'},
+    {transform:'translateX(6px)'},
+    {transform:'translateX(-4px)'},
+    {transform:'translateX(4px)'},
+    {transform:'translateX(0)'}
+  ],{duration:320,easing:'ease-in-out'});
+  setTimeout(()=>{el.style.borderColor='';el.style.boxShadow=''},1200);
+  el.focus();
+}
+
+document.addEventListener('keydown', e=>{
+  if(e.key==='Enter') submitWaitlist();
+});
+</script>
+</body>
+</html>
